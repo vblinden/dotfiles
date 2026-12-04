@@ -25,3 +25,6 @@ brew "go"
 brew "bun"
 # Required by nvim-treesitter (main) to compile language parsers
 brew "tree-sitter-cli"
+
+# Apps
+cask "grok-build-app" # Grok Build, formerly Cursor

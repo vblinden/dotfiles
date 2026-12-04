@@ -56,9 +56,9 @@ fi
 
 link "$DOTFILES/zsh/groknight.zsh-theme" "$HOME/.oh-my-zsh/custom/themes/groknight.zsh-theme"
 
-# Grok and OpenCode CLIs: install only when missing; both update themselves.
+# Grok and Claude Code CLIs: install only when missing; they update themselves.
 # Set DOTFILES_UPDATE_CLIS=1 to force a reinstall.
-export PATH="$HOME/.grok/bin:$HOME/.opencode/bin:$PATH"
+export PATH="$HOME/.grok/bin:$PATH"
 
 if [[ ! -x "$HOME/.grok/bin/grok" || -n "${DOTFILES_UPDATE_CLIS:-}" ]]; then
 	echo "Installing Grok CLI..."
@@ -66,9 +66,10 @@ if [[ ! -x "$HOME/.grok/bin/grok" || -n "${DOTFILES_UPDATE_CLIS:-}" ]]; then
 fi
 link "$DOTFILES/grok/config.toml" "$HOME/.grok/config.toml"
 
-if [[ ! -x "$HOME/.opencode/bin/opencode" || -n "${DOTFILES_UPDATE_CLIS:-}" ]]; then
-	echo "Installing OpenCode CLI..."
-	curl -fsSL https://opencode.ai/install | bash
+# Claude Code: native installer (not Homebrew), installs to ~/.local/bin and auto-updates.
+if [[ ! -x "$HOME/.local/bin/claude" || -n "${DOTFILES_UPDATE_CLIS:-}" ]]; then
+	echo "Installing Claude Code..."
+	curl -fsSL https://claude.ai/install.sh | bash
 fi
 
 # Optional: local custom dir skeleton
@@ -90,7 +91,6 @@ link "$DOTFILES/nvim" "$HOME/.config/nvim"
 link "$DOTFILES/gitui" "$HOME/.config/gitui"
 link "$DOTFILES/rex/init.lua" "$HOME/.config/rex/init.lua"
 link "$DOTFILES/vscode" "$HOME/.config/vscode"
-link "$DOTFILES/opencode.json" "$HOME/.config/opencode/opencode.json"
 
 echo ""
 echo "Dotfiles installed from $DOTFILES"
@@ -99,10 +99,10 @@ if command -v grok &>/dev/null || [[ -x "$HOME/.grok/bin/grok" ]]; then
 else
 	echo "Warning: Grok CLI not found after install"
 fi
-if command -v opencode &>/dev/null || [[ -x "$HOME/.opencode/bin/opencode" ]]; then
-	echo "OpenCode CLI: $("$HOME/.opencode/bin/opencode" --version 2>/dev/null || opencode --version 2>/dev/null || echo installed)"
+if [[ -x "$HOME/.local/bin/claude" ]]; then
+	echo "Claude Code: $("$HOME/.local/bin/claude" --version 2>/dev/null || echo installed)"
 else
-	echo "Warning: OpenCode CLI not found after install"
+	echo "Warning: Claude Code not found after install"
 fi
 echo "Open a new shell (or: source ~/.zshrc) to pick up zoxide, eza, bat, etc."
 echo "Machine-local overrides: ~/.dotfiles-custom/shell/"

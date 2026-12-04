@@ -42,7 +42,6 @@ typeset -U path # drop duplicates, keep the first
 path=(
   $HOME/.local/bin(N-/)
   $HOME/.grok/bin(N-/)
-  $HOME/.opencode/bin(N-/)
   $HOME/.laravel/bin(N-/)
   $HOME/.config/composer/vendor/bin(N-/)
   $HOME/.composer/vendor/bin(N-/)
