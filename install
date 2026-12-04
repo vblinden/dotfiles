@@ -3,6 +3,20 @@ set -euo pipefail
 
 DOTFILES=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
+# link SOURCE TARGET: symlink TARGET to SOURCE. A real file or directory already
+# at TARGET is moved to TARGET.backup-<timestamp> instead of being deleted.
+link() {
+	local src=$1 dest=$2
+	mkdir -p "$(dirname "$dest")"
+	if [[ -e "$dest" && ! -L "$dest" ]]; then
+		local backup
+		backup="$dest.backup-$(date +%Y%m%d%H%M%S)"
+		mv "$dest" "$backup"
+		echo "Backed up $dest to $backup"
+	fi
+	ln -sfn "$src" "$dest"
+}
+
 if ! command -v brew &>/dev/null; then
 	/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
@@ -33,8 +47,6 @@ elif [[ "$(uname -s)" == "Darwin" ]]; then
 	fi
 fi
 
-brew tap shivammathur/php
-
 # Packages from Brewfile (modern CLI tools + core dev stack)
 brew bundle --file="$DOTFILES/Brewfile"
 
@@ -42,78 +54,43 @@ if [ ! -d "$HOME/.oh-my-zsh" ]; then
 	curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh | sh
 fi
 
-mkdir -p "$HOME/.oh-my-zsh/custom/themes"
-rm -rf "$HOME/.oh-my-zsh/custom/themes/groknight.zsh-theme"
-ln -s "$DOTFILES/zsh/groknight.zsh-theme" "$HOME/.oh-my-zsh/custom/themes/groknight.zsh-theme"
+link "$DOTFILES/zsh/groknight.zsh-theme" "$HOME/.oh-my-zsh/custom/themes/groknight.zsh-theme"
 
-# Always install/update Grok CLI
-echo "Installing Grok CLI..."
-curl -fsSL https://x.ai/cli/install.sh | bash
+# Grok and OpenCode CLIs: install only when missing; both update themselves.
+# Set DOTFILES_UPDATE_CLIS=1 to force a reinstall.
+export PATH="$HOME/.grok/bin:$HOME/.opencode/bin:$PATH"
 
-mkdir -p "$HOME/.grok"
-rm -rf "$HOME/.grok/config.toml"
-ln -s "$DOTFILES/grok/config.toml" "$HOME/.grok/config.toml"
+if [[ ! -x "$HOME/.grok/bin/grok" || -n "${DOTFILES_UPDATE_CLIS:-}" ]]; then
+	echo "Installing Grok CLI..."
+	curl -fsSL https://x.ai/cli/install.sh | bash
+fi
+link "$DOTFILES/grok/config.toml" "$HOME/.grok/config.toml"
 
-# Ensure grok is on PATH for this install session
-export PATH="$HOME/.grok/bin:$PATH"
-
-# Always install/update OpenCode CLI
-echo "Installing OpenCode CLI..."
-curl -fsSL https://opencode.ai/install | bash
-
-# Ensure opencode is on PATH for this install session
-export PATH="$HOME/.opencode/bin:$PATH"
+if [[ ! -x "$HOME/.opencode/bin/opencode" || -n "${DOTFILES_UPDATE_CLIS:-}" ]]; then
+	echo "Installing OpenCode CLI..."
+	curl -fsSL https://opencode.ai/install | bash
+fi
 
 # Optional: local custom dir skeleton
 mkdir -p "$HOME/.dotfiles-custom/shell"
 
-rm -rf "$HOME/.zshrc"
-ln -s "$DOTFILES/home/zshrc" "$HOME/.zshrc"
-
-rm -rf "$HOME/.gitconfig"
-ln -s "$DOTFILES/home/gitconfig" "$HOME/.gitconfig"
-
-rm -rf "$HOME/.gitignore"
-ln -s "$DOTFILES/home/gitignore" "$HOME/.gitignore"
-
+link "$DOTFILES/home/zshrc" "$HOME/.zshrc"
+link "$DOTFILES/home/gitconfig" "$HOME/.gitconfig"
+link "$DOTFILES/home/gitignore" "$HOME/.gitignore"
 if [[ -f "$DOTFILES/home/ideavimrc" ]]; then
-	rm -rf "$HOME/.ideavimrc"
-	ln -s "$DOTFILES/home/ideavimrc" "$HOME/.ideavimrc"
+	link "$DOTFILES/home/ideavimrc" "$HOME/.ideavimrc"
 fi
 
-mkdir -p "$HOME/.local/bin"
-ln -sfn "$DOTFILES/scripts/appearance" "$HOME/.local/bin/appearance"
-rm -rf "$HOME/.local/bin/t"
-ln -s "$DOTFILES/scripts/t" "$HOME/.local/bin/t"
-rm -rf "$HOME/.local/bin/phpr"
-ln -s "$DOTFILES/scripts/phpr" "$HOME/.local/bin/phpr"
-rm -rf "$HOME/.local/bin/phpu"
-ln -s "$DOTFILES/scripts/phpu" "$HOME/.local/bin/phpu"
+for script in appearance t phpr phpu; do
+	chmod +x "$DOTFILES/scripts/$script"
+	link "$DOTFILES/scripts/$script" "$HOME/.local/bin/$script"
+done
 
-chmod +x "$DOTFILES/scripts/t"
-chmod +x "$DOTFILES/scripts/phpr"
-chmod +x "$DOTFILES/scripts/phpu"
-chmod +x "$DOTFILES/scripts/appearance"
-
-mkdir -p "$HOME/.config/nvim"
-rm -rf "$HOME/.config/nvim"
-ln -s "$DOTFILES/nvim" "$HOME/.config/nvim"
-
-mkdir -p "$HOME/.config/gitui"
-rm -rf "$HOME/.config/gitui"
-ln -s "$DOTFILES/gitui" "$HOME/.config/gitui"
-
-mkdir -p "$HOME/.config/rex"
-rm -rf "$HOME/.config/rex/init.lua"
-ln -s "$DOTFILES/rex/init.lua" "$HOME/.config/rex/init.lua"
-
-mkdir -p "$HOME/.config/vscode"
-rm -rf "$HOME/.config/vscode"
-ln -s "$DOTFILES/vscode" "$HOME/.config/vscode"
-
-mkdir -p "$HOME/.config/opencode"
-rm -rf "$HOME/.config/opencode/opencode.json"
-ln -s "$DOTFILES/opencode.json" "$HOME/.config/opencode/opencode.json"
+link "$DOTFILES/nvim" "$HOME/.config/nvim"
+link "$DOTFILES/gitui" "$HOME/.config/gitui"
+link "$DOTFILES/rex/init.lua" "$HOME/.config/rex/init.lua"
+link "$DOTFILES/vscode" "$HOME/.config/vscode"
+link "$DOTFILES/opencode.json" "$HOME/.config/opencode/opencode.json"
 
 echo ""
 echo "Dotfiles installed from $DOTFILES"

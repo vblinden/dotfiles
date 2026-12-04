@@ -5,6 +5,12 @@ ZSH_THEME="groknight"
 
 plugins=(git)
 
+# >>> grok installer >>>
+# Completions go on fpath before oh-my-zsh runs compinit, so it only runs once.
+export PATH="$HOME/.grok/bin:$PATH"
+fpath=(~/.grok/completions/zsh $fpath)
+# <<< grok installer <<<
+
 source $ZSH/oh-my-zsh.sh
 
 # Resolve dotfiles root (install symlinks home/zshrc -> this file)
@@ -14,58 +20,38 @@ else
   DOTFILES="${DOTFILES:-$HOME/Code/vblinden/dotfiles}"
 fi
 
-# Core shell config (split for clarity)
+# Core shell config (split for clarity). PATH is built in exports.zsh.
 [[ -f "$DOTFILES/zsh/exports.zsh" ]] && source "$DOTFILES/zsh/exports.zsh"
 [[ -f "$DOTFILES/zsh/aliases.zsh" ]] && source "$DOTFILES/zsh/aliases.zsh"
 [[ -f "$DOTFILES/zsh/functions.zsh" ]] && source "$DOTFILES/zsh/functions.zsh"
 
-# Secrets (never committed)
-if [[ -f ~/.secrets ]]; then
-  source ~/.secrets
-fi
-
-# Machine-local overrides (not committed)
-# Create ~/.dotfiles-custom/shell/{exports,aliases,functions,zshrc}.zsh as needed
-for file in ~/.dotfiles-custom/shell/{exports,aliases,functions,zshrc}.zsh; do
-  [[ -r "$file" ]] && source "$file"
-done
-
-# Platform paths
-if [[ $(uname) == "Darwin" ]]; then
-  export PATH="/opt/homebrew/bin:$PATH"
-  export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
-  export PATH="/opt/homebrew/opt/ruby/bin:/usr/local/lib/ruby/gems/3.1.0/bin:$PATH"
-  export PATH="/opt/homebrew/opt/python@3.11/bin:$PATH"
-elif command -v apt >/dev/null; then
-  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-else
-  echo 'Unknown OS!'
-fi
-
+# Tool managers that put their own shims first on PATH.
 # FNM (fast node manager)
 if command -v fnm &>/dev/null; then
   eval "$(fnm env --use-on-cd)"
 fi
+
+# Vite+ (https://viteplus.dev): shims node, npm, pnpm, yarn and bun.
+# Loaded after fnm, so its shims win when it is installed.
+[[ -r "$HOME/.config/vite-plus/env" ]] && . "$HOME/.config/vite-plus/env"
 
 # Zoxide (smart cd)
 if command -v zoxide &>/dev/null; then
   eval "$(zoxide init zsh)"
 fi
 
-# >>> grok installer >>>
-export PATH="$HOME/.grok/bin:$PATH"
-fpath=(~/.grok/completions/zsh $fpath)
-autoload -Uz compinit && compinit -C
-# <<< grok installer <<<
-
-export PATH="$HOME/.local/bin:$PATH"
-
 # bun completions
-[ -s "/Users/vblinden/.bun/_bun" ] && source "/Users/vblinden/.bun/_bun"
+[[ -s "$HOME/.bun/_bun" ]] && source "$HOME/.bun/_bun"
 
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
+export COMPOSER_HOME="$HOME/.config/composer"
 
-# Turso
-export PATH="$PATH:/Users/vblinden/.turso"
+# Secrets (never committed)
+if [[ -f ~/.secrets ]]; then
+  source ~/.secrets
+fi
+
+# Machine-local overrides (not committed), sourced last so they win.
+# Create ~/.dotfiles-custom/shell/{exports,aliases,functions,zshrc}.zsh as needed
+for file in ~/.dotfiles-custom/shell/{exports,aliases,functions,zshrc}.zsh; do
+  [[ -r "$file" ]] && source "$file"
+done

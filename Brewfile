@@ -1,3 +1,5 @@
+tap "shivammathur/php"
+
 # Modern CLI tools
 brew "zoxide"
 brew "bat"

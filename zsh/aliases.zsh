@@ -75,7 +75,7 @@ alias flush-redis="redis-cli FLUSHALL"
 
 # macOS-specific
 if [[ $(uname) == "Darwin" ]]; then
-  alias kubectl-uxd="kubectl --kubeconfig=$HOME/Code/kube/uxd.yaml --insecure-skip-tls-verify"
+  alias kubectl-uxd="kubectl --kubeconfig=$HOME/Code/kube/uxd.yml --insecure-skip-tls-verify"
   alias k9s="k9s --kubeconfig ~/Code/kube/personal.yml"
   alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'
   alias phpcsfixer='for file in $(git diff --name-only HEAD | grep "\.php$"); do PHP_CS_FIXER_IGNORE_ENV=1 vendor/bin/php-cs-fixer fix "$file"; done'

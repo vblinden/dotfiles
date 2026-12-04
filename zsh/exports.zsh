@@ -1,4 +1,4 @@
-# Directory colors follow the OS appearance (GrokNight / GrokDay).
+# Directory colors follow the OS appearance (Merino Dark / GrokDay).
 # The prompt theme applies them; this covers the case where that ran too early.
 if typeset -f grok_apply_theme >/dev/null; then
   grok_apply_theme --force
@@ -25,13 +25,35 @@ unsetopt HIST_VERIFY
 export LANG=en_US.UTF-8
 export EDITOR=nvim
 
-export PATH="$HOME/.local/bin:$PATH"
-export PATH="$HOME/.composer/vendor/bin:$PATH"
-export PATH="$HOME/.config/composer/vendor/bin:$PATH"
-export PATH="$HOME/go/bin:$PATH"
-export PATH="$HOME/.cargo/bin:$PATH"
-export PATH="$HOME/.opencode/bin:$PATH"
-export PATH="$HOME/.grok/bin:$PATH"
+# PATH — the one place it is built. Earlier entries win.
+# Homebrew first, so its env (MANPATH, etc.) is set up too.
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -x /usr/local/bin/brew ]]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
+
+export BUN_INSTALL="$HOME/.bun"
+
+typeset -U path # drop duplicates, keep the first
+# (N-/) keeps only directories that exist, so missing tools leave no stale entries.
+path=(
+  $HOME/.local/bin(N-/)
+  $HOME/.grok/bin(N-/)
+  $HOME/.opencode/bin(N-/)
+  $HOME/.laravel/bin(N-/)
+  $HOME/.config/composer/vendor/bin(N-/)
+  $HOME/.composer/vendor/bin(N-/)
+  $HOME/go/bin(N-/)
+  $HOME/.cargo/bin(N-/)
+  $path
+  # Globally installed bun packages; after Homebrew so brew's bun is the default.
+  $BUN_INSTALL/bin(N-/)
+  $HOME/.turso(N-/)
+)
+export PATH
 
 # Prefer bat as the man pager when available
 if command -v bat &>/dev/null; then

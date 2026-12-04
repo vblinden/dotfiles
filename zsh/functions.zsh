@@ -44,7 +44,14 @@ pf() {
 
 # Delete local branches whose remotes are gone
 git-prune-local() {
-  git fetch -p && git branch -vv | grep ': gone]' | awk '{print $1}' | xargs git branch -D
+  git fetch -p || return
+  local branch
+  # Skips the checked-out branch (HEAD is "*"); does nothing when none are gone.
+  git for-each-ref --format='%(HEAD)|%(refname:short)|%(upstream:track)' refs/heads |
+    awk -F'|' '$1 != "*" && $3 == "[gone]" { print $2 }' |
+    while IFS= read -r branch; do
+      git branch -D "$branch"
+    done
 }
 
 # gh clone shorthand: clone owner/repo
