@@ -9,9 +9,6 @@
 .twig-cs-fixer.cache
 .php-cs-fixer.cache
 .claude/
-CLAUDE.md
-AGENTS.md
 .cursor/
 .cursorignore
 .phpactor.json
-.agents/
