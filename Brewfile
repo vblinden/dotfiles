@@ -16,7 +16,6 @@ brew "gh"
 brew "neovim"
 brew "git"
 brew "gitui"
-brew "tmux"
 brew "lua"
 brew "php"
 brew "composer"
@@ -24,4 +23,3 @@ brew "composer"
 brew "tree-sitter-cli"
 
 # Terminal
-cask "ghostty"

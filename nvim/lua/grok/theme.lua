@@ -1,5 +1,6 @@
 -- GrokNight / GrokDay highlight groups.
--- Dark chrome matches Ghostty "Grok Dark".
+-- Dark chrome (GrokNight) originally matched the Grok Dark terminal theme.
+-- Merino: matched to Rex's default "Merino Dark" terminal theme.
 -- Light surfaces and chrome match GrokDay: gray ramp, user accent #444444.
 
 local M = {}
@@ -83,6 +84,50 @@ local palettes = {
 		ansi_bright_black = "#767676",
 		chrome = "#444444",
 		emphasis = "#262626",
+	},
+	-- Merino Dark, from Rex.app SuperDesignTokens themes.json (id merino-dark).
+	merino = {
+		none = "NONE",
+		bg = "#0d1117",
+		bg_elevated = "#161b22",
+		bg_float = "#131519",
+		bg_highlight = "#21262d",
+		bg_visual = "#1c3352",
+		bg_search = "#182536",
+		fg = "#e6edf3",
+		fg_soft = "#b1bac4",
+		fg_dim = "#82878c",
+		muted = "#6e7681",
+		border = "#2e3135",
+		comment = "#6e7681",
+		accent = "#bc8cff",
+		blue = "#58a6ff",
+		teal = "#39c5cf",
+		cyan = "#56d4dd",
+		green = "#3fb950",
+		amber = "#d29922",
+		red = "#ff7b72",
+		orange = "#ffa657",
+		white = "#ffffff",
+		black = "#0d1117",
+		diff_add = "#162822",
+		diff_change = "#142134",
+		diff_delete = "#2e2125",
+		diff_text = "#1f3a5f",
+		whitespace = "#21262d",
+		diag_error_bg = "#2e2125",
+		diag_warn_bg = "#27241f",
+		diag_info_bg = "#182536",
+		diag_hint_bg = "#13272a",
+		ansi_black = "#484f58",
+		ansi_bright_black = "#6e7681",
+		chrome = "#2f81f7",
+		emphasis = "#e3b341",
+		-- Exact Merino Dark ANSI table for :terminal.
+		ansi = {
+			"#484f58", "#ff7b72", "#3fb950", "#d29922", "#58a6ff", "#bc8cff", "#39c5cf", "#b1bac4",
+			"#6e7681", "#ffa198", "#56d364", "#e3b341", "#79c0ff", "#d2a8ff", "#56d4dd", "#ffffff",
+		},
 	},
 }
 
@@ -438,7 +483,7 @@ function M.apply(mode)
 	hi("DiffviewStatusRenamed", { fg = c.blue })
 	hi("DiffviewStatusDeleted", { fg = c.red })
 
-	-- Terminal ANSI (matches the active Ghostty Grok theme)
+	-- Terminal ANSI
 	hi("TermCursor", { fg = c.bg, bg = c.chrome })
 	vim.g.terminal_color_0 = c.ansi_black
 	vim.g.terminal_color_1 = c.red
@@ -456,6 +501,11 @@ function M.apply(mode)
 	vim.g.terminal_color_13 = c.accent
 	vim.g.terminal_color_14 = c.cyan
 	vim.g.terminal_color_15 = c.fg
+	if c.ansi then
+		for i, color in ipairs(c.ansi) do
+			vim.g["terminal_color_" .. (i - 1)] = color
+		end
+	end
 
 end
 

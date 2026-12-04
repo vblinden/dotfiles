@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Project switcher: pick a directory under ~/Code, then go to (or create) a Rex
+# session named after it. Switching the app needs Rex's Remote Control setting.
 
 if [[ $# -eq 1 ]]; then
 	selected=$1
@@ -11,11 +13,11 @@ if [[ -z "$selected" ]]; then
 	exit 0
 fi
 
-dirname=$(basename "$selected" | sed 's/\./_/g')
+label=$(basename "$selected" | sed 's/\./_/g')
 
-tmux switch-client -t "=$dirname"
-if [[ $? -eq 0 ]]; then
-	exit 0
+session_id=$(rex ls --json | jq -r --arg l "$label" '.sessions[] | select(.label == $l) | .session_id' | head -n1)
+if [[ -z "$session_id" ]]; then
+	session_id=$(rex new "$label" -c "$selected" --json | jq -er '.session_id // .session.session_id') || exit 1
 fi
 
-tmux new-session -c "$selected" -d -s "$dirname" && tmux switch-client -t "$dirname" || tmux new -c "$selected" -A -s "$dirname"
+rex do session.select session_id="$session_id"

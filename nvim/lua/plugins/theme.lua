@@ -1,8 +1,8 @@
--- Follow the OS appearance: GrokNight when dark, GrokDay when light.
+-- Follow the OS appearance: Merino (Rex "Merino Dark") when dark, GrokDay when light.
 -- Set GROK_APPEARANCE=dark or GROK_APPEARANCE=light to pin a mode.
 
 local function scheme_for(mode)
-	return mode == "light" and "grokday" or "groknight"
+	return mode == "light" and "grokday" or "merino"
 end
 
 local function from_output(kind, obj)
@@ -115,7 +115,7 @@ local function watch()
 end
 
 return {
-	name = "groknight",
+	name = "merino",
 	dir = vim.fn.stdpath("config"),
 	lazy = false,
 	priority = 1000,
