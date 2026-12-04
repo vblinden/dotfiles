@@ -19,7 +19,7 @@ brew "gitui"
 brew "lua"
 brew "php"
 brew "composer"
+brew "go"
+brew "bun"
 # Required by nvim-treesitter (main) to compile language parsers
 brew "tree-sitter-cli"
-
-# Terminal
